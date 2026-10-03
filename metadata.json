@@ -1,0 +1,8 @@
+{
+  "name": "Video Downloader",
+  "description": "Fast all video and MP3 downloader supporting TikTok, Instagram, VK, OK.ru, Rutube, YouTube with ExoPlayer, powerful editor, and instant reposting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

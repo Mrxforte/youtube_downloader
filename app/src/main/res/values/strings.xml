@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Video Downloader</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_editor">Studio Editor</string>
+    <string name="nav_settings">Settings</string>
+    <string name="paste_link">Past Link</string>
+    <string name="download_action">Download</string>
+    <string name="enter_url_hint">Paste link (TikTok, Instagram, VK, Rutube, YT…)</string>
+    <string name="more_social_platforms">More Social Platforms</string>
+</resources>
