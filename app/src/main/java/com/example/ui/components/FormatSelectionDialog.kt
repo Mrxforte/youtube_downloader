@@ -25,9 +25,6 @@ import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.example.data.model.MediaFormatOption
 import com.example.data.model.VideoAnalysisResult
-import com.example.ui.theme.BrandPrimary
-import com.example.ui.theme.Color8K
-import com.example.ui.theme.ColorMP3
 
 @Composable
 fun FormatSelectionDialog(
@@ -35,37 +32,64 @@ fun FormatSelectionDialog(
     onDismiss: () -> Unit,
     onDownloadSelected: (MediaFormatOption) -> Unit
 ) {
+    // Default to Best Available option
     var selectedOption by remember {
-        // Default to 1080p or first format
-        mutableStateOf(analysisResult.formatOptions.find { it.id == "1080p_fhd" } ?: analysisResult.formatOptions.first())
+        mutableStateOf(
+            analysisResult.formatOptions.find { it.id == "best_available" }
+                ?: analysisResult.formatOptions.first()
+        )
+    }
+
+    var selectedCategory by remember { mutableStateOf("ALL") } // "ALL", "VIDEO", "AUDIO"
+
+    val displayedFormats = remember(selectedCategory, analysisResult.formatOptions) {
+        when (selectedCategory) {
+            "VIDEO" -> analysisResult.formatOptions.filter { !it.isAudioOnly }
+            "AUDIO" -> analysisResult.formatOptions.filter { it.isAudioOnly }
+            else -> analysisResult.formatOptions
+        }
     }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(26.dp),
             color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
+            tonalElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 16.dp)
+                .padding(vertical = 14.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(20.dp)
             ) {
-                // Header with Title & Close
+                // Header with Platform Logo & Close
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Download Media",
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SocialBrandIcon(
+                            platformId = analysisResult.platform,
+                            modifier = Modifier.size(32.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "Select Download Quality",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${analysisResult.platform} • ${analysisResult.views} views",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close",
@@ -74,7 +98,7 @@ fun FormatSelectionDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Video Meta Card with thumbnail
                 Row(
@@ -82,7 +106,7 @@ fun FormatSelectionDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                        .padding(10.dp),
+                        .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
@@ -90,36 +114,54 @@ fun FormatSelectionDialog(
                         contentDescription = "Thumbnail",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(72.dp, 56.dp)
+                            .size(70.dp, 50.dp)
                             .clip(RoundedCornerShape(8.dp))
                     )
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = analysisResult.title,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${analysisResult.author} • ${analysisResult.views} views",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = analysisResult.author,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                Text(
-                    text = "Select Quality / Format:",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                // Format Category Filter Tabs
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FilterChip(
+                        selected = selectedCategory == "ALL",
+                        onClick = { selectedCategory = "ALL" },
+                        label = { Text("All Formats", fontSize = 11.sp) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = selectedCategory == "VIDEO",
+                        onClick = { selectedCategory = "VIDEO" },
+                        label = { Text("Video (8K-SD)", fontSize = 11.sp) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = selectedCategory == "AUDIO",
+                        onClick = { selectedCategory = "AUDIO" },
+                        label = { Text("Only MP3", fontSize = 11.sp) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -127,14 +169,14 @@ fun FormatSelectionDialog(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 280.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .heightIn(max = 260.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    items(analysisResult.formatOptions) { option ->
+                    items(displayedFormats) { option ->
                         val isSelected = selectedOption.id == option.id
-                        val borderColor = if (isSelected) BrandPrimary else Color.Transparent
+                        val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
                         val bgColor = if (isSelected) {
-                            BrandPrimary.copy(alpha = 0.12f)
+                            MaterialTheme.colorScheme.surfaceVariant
                         } else {
                             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                         }
@@ -152,17 +194,17 @@ fun FormatSelectionDialog(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector = if (option.isAudioOnly) Icons.Default.Audiotrack else Icons.Default.VideoLibrary,
+                                    imageVector = if (option.isAudioOnly) Icons.Default.Audiotrack else if (option.id == "best_available") Icons.Default.AutoAwesome else Icons.Default.VideoLibrary,
                                     contentDescription = null,
-                                    tint = if (option.isAudioOnly) ColorMP3 else if (option.id.startsWith("8k")) Color8K else BrandPrimary,
-                                    modifier = Modifier.size(24.dp)
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(22.dp)
                                 )
 
-                                Spacer(modifier = Modifier.width(12.dp))
+                                Spacer(modifier = Modifier.width(10.dp))
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -174,14 +216,14 @@ fun FormatSelectionDialog(
                                         if (option.badge != null) {
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Surface(
-                                                color = if (option.id.startsWith("8k")) Color8K.copy(alpha = 0.2f) else BrandPrimary.copy(alpha = 0.2f),
+                                                color = MaterialTheme.colorScheme.primary,
                                                 shape = RoundedCornerShape(4.dp)
                                             ) {
                                                 Text(
                                                     text = option.badge,
-                                                    fontSize = 10.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = if (option.id.startsWith("8k")) Color8K else BrandPrimary,
+                                                    fontSize = 8.sp,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = MaterialTheme.colorScheme.onPrimary,
                                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                                 )
                                             }
@@ -189,39 +231,42 @@ fun FormatSelectionDialog(
                                     }
                                     Text(
                                         text = "${option.resolution} • ${option.format}",
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
 
                                 Text(
                                     text = option.estimatedSize,
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
 
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
 
                                 RadioButton(
                                     selected = isSelected,
                                     onClick = { selectedOption = option },
-                                    colors = RadioButtonDefaults.colors(selectedColor = BrandPrimary)
+                                    colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
                                 )
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 // Download Action Button
                 Button(
                     onClick = { onDownloadSelected(selectedOption) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .height(50.dp)
                         .testTag("confirm_download_btn"),
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Icon(
@@ -231,7 +276,7 @@ fun FormatSelectionDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (selectedOption.isAudioOnly) "Download MP3 Audio (${selectedOption.estimatedSize})" else "Download ${selectedOption.label} (${selectedOption.estimatedSize})",
+                        text = "Download ${selectedOption.label} (${selectedOption.estimatedSize})",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )

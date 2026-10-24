@@ -82,8 +82,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _repostItem = MutableStateFlow<DownloadItem?>(null)
     val repostItem = _repostItem.asStateFlow()
 
+    // Error handling state
+    val prettyError = MutableStateFlow<PrettyErrorInfo?>(null)
+
+    // Language setting ("SYSTEM", "en", "uz", "ru")
+    val appLanguage = MutableStateFlow(prefs.getString("app_language", "SYSTEM") ?: "SYSTEM")
+
     // Filter downloads
     val downloadsFilter = MutableStateFlow("ALL") // "ALL", "VIDEO", "AUDIO"
+
+    // Content type filter on Home: "ALL", "SHORTS", "LONG"
+    val homeContentFilter = MutableStateFlow("ALL")
 
     // Theme mode
     val themeMode = MutableStateFlow(ThemeMode.DARK) // Default sleek Dark Mode
@@ -105,6 +114,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val editorMute = MutableStateFlow(false)
     val editorFilter = MutableStateFlow("Original")
     val editorPosterBadge = MutableStateFlow("NEW REEL")
+
+    fun setLanguage(lang: String) {
+        appLanguage.value = lang
+        prefs.edit().putString("app_language", lang).apply()
+        Toast.makeText(app, "Language set to $lang", Toast.LENGTH_SHORT).show()
+    }
+
+    fun showError(title: String, message: String, canRetry: Boolean = true, retryAction: (() -> Unit)? = null) {
+        prettyError.value = PrettyErrorInfo(title, message, canRetry, retryAction)
+    }
+
+    fun dismissError() {
+        prettyError.value = null
+    }
 
     fun navigateTo(screen: AppScreen) {
         _currentScreen.value = screen
@@ -206,8 +229,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun analyzeCurrentUrl() {
-        val url = inputUrl.value.trim()
+    fun analyzeCurrentUrl(fallbackUrl: String? = null) {
+        var url = inputUrl.value.trim()
+        if (url.isBlank() && !fallbackUrl.isNullOrBlank()) {
+            url = fallbackUrl.trim()
+            inputUrl.value = url
+        }
+
         if (url.isBlank()) {
             Toast.makeText(app, "Please enter or paste a video URL", Toast.LENGTH_SHORT).show()
             return
@@ -227,7 +255,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     _showFormatDialog.value = true
                 }
             } catch (e: Exception) {
-                Toast.makeText(app, "Failed to analyze link: ${e.message}", Toast.LENGTH_LONG).show()
+                showError(
+                    title = "Media Analysis Interrupted",
+                    message = "Could not parse video/audio stream from the provided link (${e.localizedMessage ?: "Network or Format error"}). Please check the URL or try opening it in the internal browser.",
+                    canRetry = true,
+                    retryAction = { analyzeCurrentUrl() }
+                )
             } finally {
                 _isAnalyzing.value = false
             }

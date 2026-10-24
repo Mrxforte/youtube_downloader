@@ -33,8 +33,6 @@ import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import com.example.data.model.DownloadItem
 import com.example.player.PlayerManager
-import com.example.ui.theme.BrandPrimary
-import com.example.ui.theme.ColorMP3
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -81,7 +79,7 @@ fun ExoPlayerView(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF0F172A))
+                            listOf(Color(0xFF18181B), Color(0xFF09090B), Color(0xFF18181B))
                         )
                     ),
                 contentAlignment = Alignment.Center
@@ -92,7 +90,7 @@ fun ExoPlayerView(
                         .size(140.dp)
                         .rotate(if (playbackState.isPlaying) rotation else 0f)
                         .clip(CircleShape)
-                        .background(Color(0xFF111827)),
+                        .background(Color(0xFF111113)),
                     contentAlignment = Alignment.Center
                 ) {
                     // Center label / artwork
@@ -110,7 +108,7 @@ fun ExoPlayerView(
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(CircleShape)
-                                .background(ColorMP3),
+                                .background(Color(0xFF27272A)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -143,7 +141,7 @@ fun ExoPlayerView(
         // Buffering Indicator
         if (playbackState.isBuffering) {
             CircularProgressIndicator(
-                color = BrandPrimary,
+                color = Color.White,
                 modifier = Modifier
                     .size(48.dp)
                     .align(Alignment.Center)
@@ -186,12 +184,12 @@ fun ExoPlayerView(
                         onClick = { playerManager.togglePlayPause() },
                         modifier = Modifier
                             .size(60.dp)
-                            .background(BrandPrimary, CircleShape)
+                            .background(Color.White, CircleShape)
                     ) {
                         Icon(
                             imageVector = if (playbackState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                             contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
-                            tint = Color.White,
+                            tint = Color.Black,
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -248,7 +246,7 @@ fun ExoPlayerView(
                             Icon(
                                 imageVector = Icons.Default.Repeat,
                                 contentDescription = "Loop",
-                                tint = if (playbackState.isLooping) BrandPrimary else Color.White,
+                                tint = if (playbackState.isLooping) MaterialTheme.colorScheme.primary else Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -288,8 +286,8 @@ fun ExoPlayerView(
                         },
                         valueRange = 0f..totalDuration,
                         colors = SliderDefaults.colors(
-                            thumbColor = BrandPrimary,
-                            activeTrackColor = BrandPrimary,
+                            thumbColor = Color.White,
+                            activeTrackColor = Color.White,
                             inactiveTrackColor = Color.White.copy(alpha = 0.3f)
                         ),
                         modifier = Modifier

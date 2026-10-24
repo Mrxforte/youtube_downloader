@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.BrandPrimary
 import com.example.ui.theme.ThemeMode
 import com.example.ui.viewmodel.MainViewModel
 
@@ -48,7 +47,7 @@ fun SettingsScreen(
         val isVipUser by viewModel.isVipUser.collectAsState()
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = if (isVipUser) androidx.compose.ui.graphics.Color(0xFF1E2638) else androidx.compose.ui.graphics.Color(0xFF261D15),
+            color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
@@ -64,7 +63,7 @@ fun SettingsScreen(
                 Icon(
                     Icons.Default.WorkspacePremium,
                     contentDescription = null,
-                    tint = androidx.compose.ui.graphics.Color(0xFFFFD700),
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(32.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
@@ -73,17 +72,17 @@ fun SettingsScreen(
                         Text(
                             text = if (isVipUser) "VIP Membership: Active" else "VIP Membership: Inactive",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = androidx.compose.ui.graphics.Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         if (isVipUser) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF4ADE80), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                         }
                     }
                     Text(
                         text = if (isVipUser) "Full playlist downloads & 8K turbo speeds unlocked" else "Tap to unlock full YouTube/VK playlist downloads & 8K",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = androidx.compose.ui.graphics.Color(0xFFFFD700)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -220,7 +219,73 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        // Section 3: Storage & Cache
+        // Section 3: App Language (Localization)
+        Text(
+            text = "Language & Localization (Til / Язык)",
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        val currentLang by viewModel.appLanguage.collectAsState()
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "App Interface Language",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+                )
+                Text(
+                    text = "Auto-detects phone settings or manually select",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FilterChip(
+                        selected = currentLang == "SYSTEM",
+                        onClick = { viewModel.setLanguage("SYSTEM") },
+                        label = { Text("Auto (Phone)", fontSize = 11.sp) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = currentLang == "en",
+                        onClick = { viewModel.setLanguage("en") },
+                        label = { Text("English", fontSize = 11.sp) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FilterChip(
+                        selected = currentLang == "uz",
+                        onClick = { viewModel.setLanguage("uz") },
+                        label = { Text("O‘zbekcha", fontSize = 11.sp) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = currentLang == "ru",
+                        onClick = { viewModel.setLanguage("ru") },
+                        label = { Text("Русский", fontSize = 11.sp) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        // Section 4: Storage & Cache
         Text(
             text = "Storage & Cleanup",
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

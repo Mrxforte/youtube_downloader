@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.DownloadItem
 import com.example.ui.components.DownloadCard
-import com.example.ui.theme.BrandPrimary
 import com.example.ui.viewmodel.AppScreen
 import com.example.ui.viewmodel.MainViewModel
 
@@ -120,7 +119,7 @@ fun DownloadsScreen(
                 selected = filterType == "ALL",
                 onClick = { viewModel.downloadsFilter.value = "ALL" },
                 label = { Text("All (${allDownloads.size})") },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = BrandPrimary.copy(alpha = 0.2f))
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.surfaceVariant)
             )
             FilterChip(
                 selected = filterType == "VIDEO",
@@ -159,7 +158,7 @@ fun DownloadsScreen(
                             Icon(
                                 Icons.Default.CloudDownload,
                                 contentDescription = null,
-                                tint = BrandPrimary,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(44.dp)
                             )
                         }
@@ -181,7 +180,10 @@ fun DownloadsScreen(
                     Spacer(modifier = Modifier.height(18.dp))
                     Button(
                         onClick = { viewModel.navigateTo(AppScreen.HOME) },
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null)
@@ -208,7 +210,7 @@ fun DownloadsScreen(
                             Icon(
                                 Icons.Default.Downloading,
                                 contentDescription = null,
-                                tint = BrandPrimary,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))

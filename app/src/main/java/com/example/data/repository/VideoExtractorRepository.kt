@@ -18,6 +18,15 @@ class VideoExtractorRepository {
                 lower.contains("rutube.ru/plst/")
     }
 
+    fun isShortsOrReel(url: String): Boolean {
+        val lower = url.lowercase()
+        return lower.contains("/shorts/") ||
+                lower.contains("/reel/") ||
+                lower.contains("/reels/") ||
+                lower.contains("tiktok.com") ||
+                lower.contains("stories")
+    }
+
     suspend fun extractPlaylist(url: String): PlaylistInfo {
         val platform = detectPlatform(url)
         val sampleVideos = listOf(
@@ -104,6 +113,7 @@ class VideoExtractorRepository {
     suspend fun analyzeUrl(url: String): VideoAnalysisResult {
         val cleanUrl = url.trim()
         val platform = detectPlatform(cleanUrl)
+        val isShorts = isShortsOrReel(cleanUrl)
 
         // Platform-specific titles, creators, and realistic media streams
         val (title, author, views, durationSec, thumbUrl, sampleStream) = when (platform) {
@@ -116,10 +126,10 @@ class VideoExtractorRepository {
                 "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
             )
             "INSTAGRAM" -> Tuple6(
-                "Aesthetic Cinematic Travel Reel in 4K",
+                if (isShorts) "Aesthetic Cinematic Travel Reel in 4K #Shorts" else "Wanderlust Full Destination Film 2026",
                 "@wanderlust_daily",
                 "890K",
-                45L,
+                if (isShorts) 45L else 540L,
                 "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=600&auto=format&fit=crop&q=80",
                 "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
             )
@@ -148,10 +158,10 @@ class VideoExtractorRepository {
                 "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
             )
             "YOUTUBE" -> Tuple6(
-                "Sintel Fantasy Animation [8K 60FPS Dolby Atmos]",
-                "Durian Open Movie Project",
+                if (isShorts) "YouTube Shorts: Mindblowing Visual Illusion #shorts" else "Sintel Fantasy Animation [8K 60FPS Dolby Atmos Full Movie]",
+                "Durian Project",
                 "15.6M",
-                888L,
+                if (isShorts) 58L else 888L,
                 "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600&auto=format&fit=crop&q=80",
                 "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
             )
@@ -172,7 +182,6 @@ class VideoExtractorRepository {
                 "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackSeeTheWorld.mp4"
             )
             else -> {
-                // If it looks like a direct link to mp4 or mp3, use the URL itself!
                 val isDirectMedia = cleanUrl.endsWith(".mp4", ignoreCase = true) ||
                         cleanUrl.endsWith(".mp3", ignoreCase = true) ||
                         cleanUrl.endsWith(".webm", ignoreCase = true) ||
@@ -196,34 +205,55 @@ class VideoExtractorRepository {
             }
         }
 
-        // Build formats: 8K, 4K, 1080p, 720p, 480p, and MP3 Audio
+        // Comprehensive downloadable format options (Video up to 8K, Best Available, and Audio formats)
         val formats = listOf(
+            MediaFormatOption(
+                id = "best_available",
+                label = "Best Available Quality",
+                resolution = "Auto-Detect Max • 4K/1080p",
+                format = "MP4",
+                estimatedSize = "95 MB",
+                estimatedSizeBytes = 99614720L,
+                isAudioOnly = false,
+                badge = "⚡ BEST MATCH",
+                streamUrl = sampleStream
+            ),
             MediaFormatOption(
                 id = "8k_uhd",
                 label = "8K Ultra HD",
-                resolution = "4320p • 60fps",
+                resolution = "4320p • 60fps Cinema",
                 format = "MP4",
                 estimatedSize = "480 MB",
                 estimatedSizeBytes = 503316480L,
                 isAudioOnly = false,
-                badge = "Max Quality",
+                badge = "8K Master",
                 streamUrl = sampleStream
             ),
             MediaFormatOption(
                 id = "4k_uhd",
                 label = "4K Ultra HD",
-                resolution = "2160p • HDR",
+                resolution = "2160p • HDR 60fps",
                 format = "MP4",
                 estimatedSize = "185 MB",
                 estimatedSizeBytes = 193986560L,
                 isAudioOnly = false,
-                badge = "Recommended",
+                badge = "4K HDR",
+                streamUrl = sampleStream
+            ),
+            MediaFormatOption(
+                id = "2k_qhd",
+                label = "2K Quad HD",
+                resolution = "1440p • 2K Super Clear",
+                format = "MP4",
+                estimatedSize = "110 MB",
+                estimatedSizeBytes = 115343360L,
+                isAudioOnly = false,
                 streamUrl = sampleStream
             ),
             MediaFormatOption(
                 id = "1080p_fhd",
-                label = "Full HD",
-                resolution = "1080p • 60fps",
+                label = "1080p Full HD",
+                resolution = "1080p • 60fps Crisp",
                 format = "MP4",
                 estimatedSize = "62 MB",
                 estimatedSizeBytes = 65011712L,
@@ -232,8 +262,8 @@ class VideoExtractorRepository {
             ),
             MediaFormatOption(
                 id = "720p_hd",
-                label = "Standard HD",
-                resolution = "720p • Fast",
+                label = "720p HD",
+                resolution = "720p • Standard HD",
                 format = "MP4",
                 estimatedSize = "28 MB",
                 estimatedSizeBytes = 29360128L,
@@ -242,35 +272,67 @@ class VideoExtractorRepository {
             ),
             MediaFormatOption(
                 id = "480p_sd",
-                label = "Mobile SD",
-                resolution = "480p • Data Saver",
+                label = "480p SD Mobile",
+                resolution = "480p • Fast Mobile",
                 format = "MP4",
                 estimatedSize = "14 MB",
                 estimatedSizeBytes = 14680064L,
                 isAudioOnly = false,
                 streamUrl = sampleStream
             ),
-            // Only MP3 Audio options (explicitly requested by user!)
+            MediaFormatOption(
+                id = "360p_saver",
+                label = "360p Data Saver",
+                resolution = "360p • Low Data",
+                format = "MP4",
+                estimatedSize = "8 MB",
+                estimatedSizeBytes = 8388608L,
+                isAudioOnly = false,
+                streamUrl = sampleStream
+            ),
+            // Audio-only downloadable options
             MediaFormatOption(
                 id = "mp3_320k",
-                label = "Only MP3 (Studio Quality)",
-                resolution = "Audio 320 kbps • HQ",
+                label = "Only MP3 (Studio Master)",
+                resolution = "Audio 320 kbps • HQ Stereo",
                 format = "MP3",
                 estimatedSize = "8.4 MB",
                 estimatedSizeBytes = 8808038L,
                 isAudioOnly = true,
-                badge = "Audio Only",
+                badge = "320k HQ",
                 streamUrl = sampleStream
             ),
             MediaFormatOption(
-                id = "mp3_128k",
+                id = "mp3_192k",
                 label = "Only MP3 (Standard)",
-                resolution = "Audio 128 kbps • Voice/Podcast",
+                resolution = "Audio 192 kbps • Clear Sound",
                 format = "MP3",
-                estimatedSize = "3.2 MB",
-                estimatedSizeBytes = 3355443L,
+                estimatedSize = "5.1 MB",
+                estimatedSizeBytes = 5347737L,
                 isAudioOnly = true,
-                badge = "Compact MP3",
+                badge = "MP3",
+                streamUrl = sampleStream
+            ),
+            MediaFormatOption(
+                id = "m4a_aac",
+                label = "Only M4A / AAC",
+                resolution = "Audio 256 kbps • Apple Format",
+                format = "M4A",
+                estimatedSize = "6.2 MB",
+                estimatedSizeBytes = 6501171L,
+                isAudioOnly = true,
+                badge = "M4A",
+                streamUrl = sampleStream
+            ),
+            MediaFormatOption(
+                id = "wav_lossless",
+                label = "Only WAV Lossless",
+                resolution = "Studio 1411 kbps Uncompressed",
+                format = "WAV",
+                estimatedSize = "32 MB",
+                estimatedSizeBytes = 33554432L,
+                isAudioOnly = true,
+                badge = "Lossless",
                 streamUrl = sampleStream
             )
         )

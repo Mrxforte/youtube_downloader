@@ -28,10 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.components.PlatformGrid
-import com.example.ui.theme.BrandPrimary
-import com.example.ui.theme.BrandSecondary
-import com.example.ui.theme.Color8K
-import com.example.ui.theme.ColorMP3
+import com.example.ui.components.SocialBrandIcon
+import com.example.ui.components.TypewriterPlaceholder
+import com.example.ui.components.TypewriterState
 import com.example.ui.viewmodel.AppScreen
 import com.example.ui.viewmodel.MainViewModel
 
@@ -64,15 +63,13 @@ fun HomeScreen(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(listOf(BrandPrimary, BrandSecondary))
-                        ),
+                        .background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.ArrowDownward,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -94,10 +91,10 @@ fun HomeScreen(
                 }
             }
 
-            // VIP Status Badge / Trigger
+            // VIP Status Badge / Trigger (Monochrome)
             Surface(
                 onClick = { if (!isVipUser) viewModel.showVipDialog() },
-                color = if (isVipUser) Color(0xFFFFD700).copy(alpha = 0.2f) else Color(0xFF1E293B),
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Row(
@@ -107,7 +104,7 @@ fun HomeScreen(
                     Icon(
                         Icons.Default.WorkspacePremium,
                         contentDescription = null,
-                        tint = if (isVipUser) Color(0xFFFFB300) else Color(0xFFFFD700),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
@@ -115,7 +112,7 @@ fun HomeScreen(
                         text = if (isVipUser) "VIP" else "GET VIP",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (isVipUser) Color(0xFFFFB300) else Color(0xFFFFD700)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -131,7 +128,7 @@ fun HomeScreen(
                         .padding(bottom = 12.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .clickable { viewModel.navigateTo(AppScreen.DOWNLOADS) },
-                    color = BrandPrimary.copy(alpha = 0.12f),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Row(
@@ -143,10 +140,15 @@ fun HomeScreen(
                         CircularProgressIndicator(
                             progress = { firstActive.progressPercent / 100f },
                             modifier = Modifier.size(32.dp),
-                            color = BrandPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                             strokeWidth = 3.dp
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
+                        SocialBrandIcon(
+                            platformId = firstActive.platform,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Downloading: ${firstActive.title}",
@@ -158,13 +160,13 @@ fun HomeScreen(
                             Text(
                                 text = "${firstActive.progressPercent}% • ${String.format("%.1f MB/s", speedMb)} • Background Service Active",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = BrandPrimary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Icon(
                             Icons.Default.ChevronRight,
                             contentDescription = "View",
-                            tint = BrandPrimary,
+                            tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -188,10 +190,10 @@ fun HomeScreen(
                     value = inputUrl,
                     onValueChange = { viewModel.setInputUrl(it) },
                     placeholder = {
-                        Text(
-                            text = "www.video.com/downloader or playlist",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        TypewriterPlaceholder(
+                            onHintClicked = { hintUrl ->
+                                viewModel.setInputUrl(hintUrl)
+                            }
                         )
                     },
                     singleLine = true,
@@ -200,7 +202,7 @@ fun HomeScreen(
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(
-                        onDone = { viewModel.analyzeCurrentUrl() }
+                        onDone = { viewModel.analyzeCurrentUrl(TypewriterState.currentFullHint) }
                     ),
                     trailingIcon = {
                         if (inputUrl.isNotBlank()) {
@@ -218,14 +220,14 @@ fun HomeScreen(
                         .testTag("url_input_field"),
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = BrandPrimary,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                     )
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Action buttons: "Past Link" and "Download"
+                // Action buttons: "Past Link" and "Download" (Monochrome aesthetic)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -238,13 +240,14 @@ fun HomeScreen(
                             .testTag("paste_link_btn"),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentPaste,
                             contentDescription = null,
-                            tint = Color(0xFFFF5252),
+                            tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -257,7 +260,7 @@ fun HomeScreen(
                     }
 
                     Button(
-                        onClick = { viewModel.analyzeCurrentUrl() },
+                        onClick = { viewModel.analyzeCurrentUrl(TypewriterState.currentFullHint) },
                         enabled = !isAnalyzing,
                         modifier = Modifier
                             .weight(1f)
@@ -265,29 +268,30 @@ fun HomeScreen(
                             .testTag("download_btn"),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = BrandPrimary
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
                         if (isAnalyzing) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Analyzing...", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text("Analyzing...", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onPrimary)
                         } else {
                             Icon(
                                 imageVector = Icons.Default.Download,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "Download",
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontSize = 15.sp
                             )
                         }
@@ -297,6 +301,36 @@ fun HomeScreen(
         }
 
         Spacer(modifier = Modifier.height(14.dp))
+
+        // Content Type Filter: All vs Shorts/Reels vs Long Videos
+        val homeContentFilter by viewModel.homeContentFilter.collectAsState()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = homeContentFilter == "ALL",
+                onClick = { viewModel.homeContentFilter.value = "ALL" },
+                label = { Text("All Media", fontSize = 11.sp) },
+                modifier = Modifier.weight(1f)
+            )
+            FilterChip(
+                selected = homeContentFilter == "SHORTS",
+                onClick = { viewModel.homeContentFilter.value = "SHORTS" },
+                label = { Text("Shorts & Reels 9:16", fontSize = 11.sp) },
+                leadingIcon = { Icon(Icons.Default.PhoneAndroid, contentDescription = null, modifier = Modifier.size(14.dp)) },
+                modifier = Modifier.weight(1.3f)
+            )
+            FilterChip(
+                selected = homeContentFilter == "LONG",
+                onClick = { viewModel.homeContentFilter.value = "LONG" },
+                label = { Text("Long 4K Videos", fontSize = 11.sp) },
+                leadingIcon = { Icon(Icons.Default.Tv, contentDescription = null, modifier = Modifier.size(14.dp)) },
+                modifier = Modifier.weight(1.2f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         // VIP Playlist Promotion Banner
         Surface(
@@ -310,7 +344,7 @@ fun HomeScreen(
                         viewModel.openPlaylistDialog("https://www.youtube.com/playlist?list=sample")
                     }
                 },
-            color = Color(0xFF1B2232),
+            color = MaterialTheme.colorScheme.surfaceVariant,
             shape = RoundedCornerShape(16.dp)
         ) {
             Row(
@@ -323,13 +357,13 @@ fun HomeScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFFFD700).copy(alpha = 0.2f)),
+                        .background(MaterialTheme.colorScheme.surface),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.PlaylistPlay,
                         contentDescription = null,
-                        tint = Color(0xFFFFD700),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -341,18 +375,18 @@ fun HomeScreen(
                         Text(
                             text = "Download All Playlists (VIP)",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Surface(
-                            color = Color(0xFFFFD700),
+                            color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 text = if (isVipUser) "UNLOCKED" else "VIP ONLY",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Black,
-                                color = Color.Black,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                             )
                         }
@@ -360,7 +394,7 @@ fun HomeScreen(
                     Text(
                         text = "1-click batch download full YouTube, VK & Rutube playlists",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = Color(0xFF94A3B8)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -368,13 +402,13 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Feature Chips Banner
+        // Feature Chips Banner (Monochrome)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
-                color = Color8K.copy(alpha = 0.15f),
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
@@ -382,14 +416,14 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Hd, contentDescription = null, tint = Color8K, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Hd, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Up to 8K UHD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color8K)
+                    Text("Up to 8K UHD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 
             Surface(
-                color = ColorMP3.copy(alpha = 0.15f),
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
@@ -397,9 +431,9 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Audiotrack, contentDescription = null, tint = ColorMP3, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Audiotrack, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Only MP3 Audio", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ColorMP3)
+                    Text("Only MP3 Audio", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }

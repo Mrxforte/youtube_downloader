@@ -21,7 +21,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.PlatformInfo
-import com.example.ui.theme.*
 
 @Composable
 fun PlatformGrid(
@@ -108,25 +107,11 @@ fun PlatformCard(
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Real Social Platform Branded Logo Circle
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(platform.brandColor, platform.accentColor)
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = getPlatformIcon(platform.id),
-                    contentDescription = platform.name,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            // Real Social Platform Branded Logo
+            SocialBrandIcon(
+                platformId = platform.id,
+                modifier = Modifier.size(44.dp)
+            )
 
             Spacer(modifier = Modifier.width(10.dp))
 
@@ -157,15 +142,15 @@ fun PlatformCard(
                 )
             }
 
-            // VIP / Badge Chip
+            // VIP / Badge Chip (Monochrome)
             if (platform.badge != null) {
                 Surface(
-                    color = if (platform.badge.contains("VIP")) Color(0xFFFFD700).copy(alpha = 0.25f) else platform.accentColor.copy(alpha = 0.2f),
+                    color = MaterialTheme.colorScheme.primary,
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
                         text = platform.badge,
-                        color = if (platform.badge.contains("VIP")) Color(0xFFFFB300) else platform.accentColor,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 8.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
@@ -186,24 +171,5 @@ fun PlatformCard(
                 }
             }
         }
-    }
-}
-
-private fun getPlatformIcon(platformId: String): ImageVector {
-    return when (platformId) {
-        "TIKTOK" -> Icons.Default.MusicNote
-        "INSTAGRAM" -> Icons.Default.CameraAlt
-        "VK" -> Icons.Default.Public
-        "OK_RU" -> Icons.Default.People
-        "RUTUBE" -> Icons.Default.PlayCircle
-        "YOUTUBE" -> Icons.Default.SmartDisplay
-        "SAVER" -> Icons.Default.Language
-        "STATUS" -> Icons.Default.DonutLarge
-        "STORY" -> Icons.Default.AutoStories
-        "PINTEREST" -> Icons.Default.PushPin
-        "X_TWITTER" -> Icons.Default.Tag
-        "VIMEO" -> Icons.Default.Videocam
-        "DAILYMOTION" -> Icons.Default.LiveTv
-        else -> Icons.Default.Download
     }
 }

@@ -24,13 +24,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.data.model.DownloadItem
-import com.example.ui.theme.*
 
 private data class SocialTarget(
     val name: String,
     val packageName: String?,
-    val icon: ImageVector,
-    val color: Color
+    val platformId: String
 )
 
 @Composable
@@ -40,14 +38,14 @@ fun RepostDialog(
     onShareToApp: (String?) -> Unit
 ) {
     val targets = listOf(
-        SocialTarget("Instagram", "com.instagram.android", Icons.Default.CameraAlt, ColorInstagram),
-        SocialTarget("TikTok", "com.zhiliaoapp.musically", Icons.Default.MusicNote, ColorTikTok),
-        SocialTarget("WhatsApp", "com.whatsapp", Icons.Default.Chat, ColorWhatsApp),
-        SocialTarget("VKontakte", "com.vkontakte.android", Icons.Default.Public, ColorVK),
-        SocialTarget("Telegram", "org.telegram.messenger", Icons.Default.Send, ColorTelegram),
-        SocialTarget("X / Twitter", "com.twitter.android", Icons.Default.Tag, ColorX),
-        SocialTarget("YouTube", "com.google.android.youtube", Icons.Default.SmartDisplay, ColorYouTube),
-        SocialTarget("More Apps", null, Icons.Default.Share, BrandPrimary)
+        SocialTarget("Instagram", "com.instagram.android", "INSTAGRAM"),
+        SocialTarget("TikTok", "com.zhiliaoapp.musically", "TIKTOK"),
+        SocialTarget("WhatsApp", "com.whatsapp", "STATUS"),
+        SocialTarget("VKontakte", "com.vkontakte.android", "VK"),
+        SocialTarget("Telegram", "org.telegram.messenger", "TELEGRAM"),
+        SocialTarget("X / Twitter", "com.twitter.android", "X_TWITTER"),
+        SocialTarget("YouTube", "com.google.android.youtube", "YOUTUBE"),
+        SocialTarget("More Apps", null, "MORE")
     )
 
     Dialog(onDismissRequest = onDismiss) {
@@ -105,18 +103,25 @@ fun RepostDialog(
                                 .padding(vertical = 4.dp)
                                 .testTag("repost_${target.name.lowercase().replace(" ", "_")}")
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(54.dp)
-                                    .clip(CircleShape)
-                                    .background(target.color),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = target.icon,
-                                    contentDescription = target.name,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(26.dp)
+                            if (target.platformId == "MORE") {
+                                Box(
+                                    modifier = Modifier
+                                        .size(52.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Share,
+                                        contentDescription = "More Apps",
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            } else {
+                                SocialBrandIcon(
+                                    platformId = target.platformId,
+                                    modifier = Modifier.size(52.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))

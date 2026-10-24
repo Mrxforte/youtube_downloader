@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Video Yuklovchi</string>
+    <string name="nav_home">Asosiy</string>
+    <string name="nav_downloads">Yuklanmalar</string>
+    <string name="nav_editor">Studio Tahrirchi</string>
+    <string name="nav_settings">Sozlamalar</string>
+    <string name="paste_link">Havolani qo‘yish</string>
+    <string name="download_action">Yuklab olish</string>
+    <string name="enter_url_hint">Havolani kiriting (YouTube, TikTok, VK, Rutube, Insta…)</string>
+    <string name="more_social_platforms">Ijtimoiy tarmoqlar</string>
+    <string name="tap_to_browse">Saytni ochish va 1-bosishda yuklash</string>
+    <string name="best_available">Eng yaxshi sifat (Avto)</string>
+    <string name="best_available_desc">Maksimal 8K gacha va 320k tiniq MP3 ovoz</string>
+    <string name="all_content">Barcha formatlar</string>
+    <string name="shorts_reels">Shorts &amp; Reels (9:16)</string>
+    <string name="long_videos">Uzun videolar va filmlar</string>
+    <string name="vip_membership">VIP A’zolik</string>
+    <string name="vip_playlist">VIP Pleylist</string>
+    <string name="unlock_vip">VIP-ni faollashtirish</string>
+    <string name="only_mp3">Faqat MP3 musiqa</string>
+    <string name="download_media">Faylni yuklab olish</string>
+    <string name="trim_timeline">Kadrlarni ko‘rsatadigan taymline</string>
+    <string name="filmstrip_frames">Kadrlar ketma-ketligi</string>
+    <string name="save_and_apply">Saqlash va qo‘llash</string>
+    <string name="language">Ilova tili</string>
+    <string name="retry_action">Qayta urinish</string>
+    <string name="error_occurred">Xatolik yuz berdi</string>
+</resources>

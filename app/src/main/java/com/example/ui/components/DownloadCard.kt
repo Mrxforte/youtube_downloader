@@ -23,9 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.data.model.DownloadItem
-import com.example.ui.theme.BrandPrimary
-import com.example.ui.theme.Color8K
-import com.example.ui.theme.ColorMP3
 
 @Composable
 fun DownloadCard(
@@ -93,17 +90,13 @@ fun DownloadCard(
 
                     // Format badge overlay
                     Surface(
-                        color = when {
-                            item.isAudio -> ColorMP3.copy(alpha = 0.9f)
-                            item.resolution.startsWith("8K", ignoreCase = true) -> Color8K.copy(alpha = 0.9f)
-                            else -> BrandPrimary.copy(alpha = 0.9f)
-                        },
+                        color = MaterialTheme.colorScheme.primary,
                         shape = RoundedCornerShape(bottomEnd = 8.dp),
                         modifier = Modifier.align(Alignment.TopStart)
                     ) {
                         Text(
                             text = if (item.isAudio) "MP3" else if (item.resolution.contains("8K")) "8K" else if (item.resolution.contains("4K")) "4K" else "HD",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
@@ -113,13 +106,13 @@ fun DownloadCard(
                     // Custom Poster badge if customized in Editor
                     if (!item.customTitleBadge.isNullOrBlank()) {
                         Surface(
-                            color = Color.Black.copy(alpha = 0.75f),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(topStart = 6.dp),
                             modifier = Modifier.align(Alignment.BottomEnd)
                         ) {
                             Text(
                                 text = item.customTitleBadge,
-                                color = Color.Yellow,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 8.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
@@ -171,6 +164,10 @@ fun DownloadCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        SocialBrandIcon(
+                            platformId = item.platform,
+                            modifier = Modifier.size(16.dp)
+                        )
                         Surface(
                             color = MaterialTheme.colorScheme.surface,
                             shape = RoundedCornerShape(4.dp)
@@ -178,7 +175,7 @@ fun DownloadCard(
                             Text(
                                 text = item.platform,
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                             )
                         }
@@ -213,7 +210,7 @@ fun DownloadCard(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp)),
-                        color = BrandPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
 
@@ -234,7 +231,7 @@ fun DownloadCard(
                         Text(
                             text = "${item.progressPercent}% • $speedStr",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                            color = if (item.status == DownloadItem.STATUS_PAUSED) Color.Gray else BrandPrimary
+                            color = if (item.status == DownloadItem.STATUS_PAUSED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
                         )
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -274,13 +271,16 @@ fun DownloadCard(
                         modifier = Modifier
                             .weight(1f)
                             .height(36.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (item.isAudio) "Play MP3" else "ExoPlayer", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(if (item.isAudio) "Play MP3" else "ExoPlayer", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                     }
 
                     FilledTonalButton(
@@ -302,7 +302,7 @@ fun DownloadCard(
                             .weight(1f)
                             .height(36.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
                         ),
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp)

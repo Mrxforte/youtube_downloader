@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.model.PlatformInfo
-import com.example.ui.theme.BrandPrimary
+import com.example.ui.components.SocialBrandIcon
 import com.example.ui.viewmodel.MainViewModel
 
 @Composable
@@ -122,11 +122,9 @@ fun InAppBrowserScreen(
                                     .padding(horizontal = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .clip(CircleShape)
-                                        .background(platform.accentColor)
+                                SocialBrandIcon(
+                                    platformId = platform.id,
+                                    modifier = Modifier.size(22.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -159,7 +157,7 @@ fun InAppBrowserScreen(
                                 Icon(
                                     Icons.Default.PlaylistPlay,
                                     contentDescription = "Download Playlist (VIP)",
-                                    tint = Color(0xFFFFD700),
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -173,7 +171,7 @@ fun InAppBrowserScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(2.dp),
-                            color = BrandPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -260,18 +258,18 @@ fun InAppBrowserScreen(
                 Icon(
                     Icons.Default.Download,
                     contentDescription = "Download Video",
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             },
             text = {
                 Text(
                     text = "Download Video / MP3",
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             },
-            containerColor = BrandPrimary,
-            contentColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(20.dp)
@@ -282,8 +280,8 @@ fun InAppBrowserScreen(
         if (platform.supportsPlaylist) {
             FloatingActionButton(
                 onClick = { viewModel.openPlaylistDialog(currentUrl) },
-                containerColor = Color(0xFF1E293B),
-                contentColor = Color(0xFFFFD700),
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(20.dp)
@@ -292,9 +290,9 @@ fun InAppBrowserScreen(
                     modifier = Modifier.padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = Color(0xFFFFD700))
+                    Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("VIP Playlist", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFFFFD700))
+                    Text("VIP Playlist", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }

@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Загрузчик Видео</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_downloads">Загрузки</string>
+    <string name="nav_editor">Студия редактор</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="paste_link">Вставить ссылку</string>
+    <string name="download_action">Скачать</string>
+    <string name="enter_url_hint">Вставьте ссылку (YouTube, TikTok, VK, Rutube, Insta…)</string>
+    <string name="more_social_platforms">Социальные платформы</string>
+    <string name="tap_to_browse">Открыть сайт с кнопкой быстрой загрузки</string>
+    <string name="best_available">Лучшее доступное качество (Авто)</string>
+    <string name="best_available_desc">Максимальное разрешение до 8K и чистый 320k звук</string>
+    <string name="all_content">Все форматы</string>
+    <string name="shorts_reels">Shorts &amp; Reels (9:16)</string>
+    <string name="long_videos">Длинные видео и фильмы</string>
+    <string name="vip_membership">VIP Подписка</string>
+    <string name="vip_playlist">VIP Плейлист</string>
+    <string name="unlock_vip">Активировать VIP</string>
+    <string name="only_mp3">Только MP3 Аудио</string>
+    <string name="download_media">Скачать медиа</string>
+    <string name="trim_timeline">Лента кадров таймлайна</string>
+    <string name="filmstrip_frames">Покадровый просмотр</string>
+    <string name="save_and_apply">Сохранить и применить</string>
+    <string name="language">Язык приложения</string>
+    <string name="retry_action">Повторить</string>
+    <string name="error_occurred">Произошла ошибка</string>
+</resources>

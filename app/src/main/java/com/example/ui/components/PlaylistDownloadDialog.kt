@@ -23,8 +23,6 @@ import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.example.data.model.PlaylistInfo
 import com.example.data.model.PlaylistItem
-import com.example.ui.theme.BrandPrimary
-import com.example.ui.theme.ColorMP3
 
 @Composable
 fun PlaylistDownloadDialog(
@@ -66,13 +64,13 @@ fun PlaylistDownloadDialog(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Surface(
-                                color = Color(0xFFFFD700).copy(alpha = 0.2f),
+                                color = MaterialTheme.colorScheme.primary,
                                 shape = RoundedCornerShape(6.dp)
                             ) {
                                 Text(
-                                    text = "👑 VIP ONLY",
-                                    color = Color(0xFFFFB300),
-                                    fontWeight = FontWeight.ExtraBold,
+                                    text = "VIP ONLY",
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    fontWeight = FontWeight.Bold,
                                     fontSize = 10.sp,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
@@ -215,15 +213,17 @@ fun PlaylistDownloadDialog(
                             .fillMaxWidth()
                             .height(50.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (downloadAsMp3) ColorMP3 else BrandPrimary
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Icon(Icons.Default.CloudDownload, contentDescription = null)
+                        Icon(Icons.Default.CloudDownload, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Download ${selectedItems.size} ${if (downloadAsMp3) "MP3 Audio Files" else "Videos"} (VIP)",
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 } else {
@@ -232,14 +232,17 @@ fun PlaylistDownloadDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD700)),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Icon(Icons.Default.Lock, contentDescription = null, tint = Color.Black)
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Unlock VIP to Download Entire Playlist",
-                            color = Color.Black,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             fontWeight = FontWeight.Bold
                         )
                     }

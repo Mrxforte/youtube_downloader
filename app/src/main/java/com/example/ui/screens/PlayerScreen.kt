@@ -23,9 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.DownloadItem
 import com.example.player.PlayerManager
 import com.example.ui.components.ExoPlayerView
-import com.example.ui.theme.BrandPrimary
-import com.example.ui.theme.Color8K
-import com.example.ui.theme.ColorMP3
+import com.example.ui.components.SocialBrandIcon
 import com.example.ui.viewmodel.AppScreen
 import com.example.ui.viewmodel.MainViewModel
 
@@ -120,21 +118,22 @@ fun PlayerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        color = when {
-                            item.isAudio -> ColorMP3.copy(alpha = 0.2f)
-                            item.resolution.contains("8K") -> Color8K.copy(alpha = 0.2f)
-                            else -> BrandPrimary.copy(alpha = 0.2f)
-                        },
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
                             text = item.resolution,
-                            color = if (item.isAudio) ColorMP3 else if (item.resolution.contains("8K")) Color8K else BrandPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
+
+                    SocialBrandIcon(
+                        platformId = item.platform,
+                        modifier = Modifier.size(20.dp)
+                    )
 
                     Surface(
                         color = MaterialTheme.colorScheme.surface,
@@ -142,7 +141,7 @@ fun PlayerScreen(
                     ) {
                         Text(
                             text = item.platform,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -151,12 +150,12 @@ fun PlayerScreen(
 
                     if (!item.customTitleBadge.isNullOrBlank()) {
                         Surface(
-                            color = Color(0xFFFFD700).copy(alpha = 0.2f),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
                                 text = "Cover: ${item.customTitleBadge}",
-                                color = Color(0xFFFFD700),
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -190,8 +189,8 @@ fun PlayerScreen(
                     onClick = { playerManager.setSpeed(speed) },
                     label = { Text("${speed}x", fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = BrandPrimary,
-                        selectedLabelColor = Color.White
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     modifier = Modifier.weight(1f)
                 )
@@ -235,11 +234,14 @@ fun PlayerScreen(
                     .weight(1f)
                     .height(48.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             ) {
-                Icon(Icons.Default.Share, contentDescription = null, tint = Color.White)
+                Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("1-Click Repost", fontWeight = FontWeight.Bold, color = Color.White)
+                Text("1-Click Repost", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
     }

@@ -22,10 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.ui.components.FormatSelectionDialog
 import com.example.ui.components.PlaylistDownloadDialog
+import com.example.ui.components.PrettyErrorDialog
 import com.example.ui.components.RepostDialog
 import com.example.ui.components.VipUpgradeDialog
 import com.example.ui.screens.*
-import com.example.ui.theme.BrandPrimary
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.AppScreen
 import com.example.ui.viewmodel.MainViewModel
@@ -60,9 +60,11 @@ class MainActivity : ComponentActivity() {
                 val showPlaylistDialog by viewModel.showPlaylistDialog.collectAsState()
                 val activePlaylistInfo by viewModel.activePlaylistInfo.collectAsState()
                 val isVipUser by viewModel.isVipUser.collectAsState()
+                val prettyError by viewModel.prettyError.collectAsState()
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    contentWindowInsets = WindowInsets.safeDrawing,
                     bottomBar = {
                         // Hide bottom bar on Player and Browser screens for full immersion
                         if (currentScreen != AppScreen.PLAYER && currentScreen != AppScreen.BROWSER) {
@@ -76,8 +78,9 @@ class MainActivity : ComponentActivity() {
                                     icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
                                     label = { Text("Home") },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = BrandPrimary,
-                                        indicatorColor = BrandPrimary.copy(alpha = 0.15f)
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.surfaceVariant
                                     )
                                 )
                                 NavigationBarItem(
@@ -96,8 +99,9 @@ class MainActivity : ComponentActivity() {
                                     },
                                     label = { Text("Downloads") },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = BrandPrimary,
-                                        indicatorColor = BrandPrimary.copy(alpha = 0.15f)
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.surfaceVariant
                                     )
                                 )
                                 NavigationBarItem(
@@ -106,8 +110,9 @@ class MainActivity : ComponentActivity() {
                                     icon = { Icon(Icons.Default.MovieFilter, contentDescription = "Editor") },
                                     label = { Text("Editor") },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = BrandPrimary,
-                                        indicatorColor = BrandPrimary.copy(alpha = 0.15f)
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.surfaceVariant
                                     )
                                 )
                                 NavigationBarItem(
@@ -116,8 +121,9 @@ class MainActivity : ComponentActivity() {
                                     icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
                                     label = { Text("Settings") },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = BrandPrimary,
-                                        indicatorColor = BrandPrimary.copy(alpha = 0.15f)
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.surfaceVariant
                                     )
                                 )
                             }
@@ -215,6 +221,14 @@ class MainActivity : ComponentActivity() {
                                 onShareToApp = { targetApp ->
                                     viewModel.executeRepost(repostItem!!, targetApp)
                                 }
+                            )
+                        }
+
+                        // Pretty Error Dialog
+                        if (prettyError != null) {
+                            PrettyErrorDialog(
+                                errorInfo = prettyError!!,
+                                onDismiss = { viewModel.dismissError() }
                             )
                         }
                     }
